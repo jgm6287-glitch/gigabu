@@ -1,0 +1,17 @@
+name: 톨게이트 목록 갱신
+on:
+  schedule: [{cron: '23 18 3 * *'}]
+  workflow_dispatch:
+  push: {branches: [main], paths: ['roads/fetch.py']}
+permissions: {contents: write}
+jobs:
+  roads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 roads/fetch.py
+      - run: |
+          git config user.name gigabu-roads
+          git config user.email actions@users.noreply.github.com
+          git add roads/tg.txt && git commit -m "톨게이트 목록 갱신" && git pull --rebase && git push
